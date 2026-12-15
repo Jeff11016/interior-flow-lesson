@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>住起來為什麼卡卡的？｜動線與格局互動教材</title>
+<style>
+:root{
+  color-scheme:light;
+  --paper:#f6f3ee; --card:#fffdf9; --ink:#2b3440; --muted:#66707c; --line:#c9c3b8;
+  --accent:#c8643c; --ok:#2f8f6b; --bad:#d0453a; --warn:#d98a1f;
+  --p-bed:#3b6fd4; --p-bath:#1a9aa0; --p-desk:#8a55c8;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.7 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+nav{position:sticky;top:0;z-index:10;background:rgba(246,243,238,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav ol{list-style:none;margin:0 auto;padding:10px 16px;max-width:1160px;display:flex;gap:8px;overflow-x:auto}
+nav a{display:block;white-space:nowrap;padding:4px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover,nav a:focus-visible{border-color:var(--accent);color:var(--accent)}
+header.hero{max-width:1160px;margin:0 auto;padding:56px 20px 24px}
+.hero h1{font-size:clamp(32px,5vw,54px);line-height:1.25;margin:0 0 12px;letter-spacing:.02em}
+.hero p{font-size:20px;color:var(--muted);margin:0;max-width:40em}
+.goals{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;padding:0;list-style:none}
+.goals li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:16px}
+.goals b{color:var(--accent)}
+section{max-width:1160px;margin:0 auto;padding:40px 20px;border-top:1px solid var(--line)}
+section h2{font-size:30px;margin:0 0 6px}
+.step{display:inline-block;font-size:14px;letter-spacing:.12em;color:var(--accent);font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start;margin-top:16px}
+@media (max-width:860px){.grid{grid-template-columns:1fr;gap:16px}
+  .grid>.card{order:-1;position:sticky;top:54px;z-index:5;padding:8px;box-shadow:0 6px 14px rgba(43,52,64,.12)}}
+@media (max-width:520px){body{font-size:16px}section{padding:28px 14px}section h2{font-size:24px}header.hero{padding:32px 14px 16px}.score strong{font-size:44px}
+  #aisleSvg,#hSvg,#doorSvg{max-height:38vh}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.key{background:#fff3e6;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0}
+.key b{color:var(--accent)}
+button{font:inherit;font-size:16px;padding:7px 16px;border-radius:8px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{background:var(--ink);color:#fff}
+button:focus-visible,a:focus-visible,.furn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.readout{font-size:22px;font-weight:700;margin:8px 0 2px}
+.status{padding:8px 12px;border-radius:8px;font-weight:600;margin-top:8px}
+.status.ok{background:#e4f3ec;color:#1d6a4d}.status.warn{background:#fdf0d9;color:#8a5606}.status.bad{background:#fbe4e1;color:#a22d24}
+.found{list-style:none;padding:0;margin:12px 0 0}
+.found li{padding:8px 12px;border:1px dashed var(--line);border-radius:8px;margin-bottom:8px;color:var(--muted)}
+.found li.on{border:1px solid var(--bad);color:var(--ink);background:#fff}
+.found li.on b{color:var(--bad)}
+.legend{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.legend li{display:flex;align-items:center;gap:10px}
+.legend i{width:28px;height:0;border-top:4px dashed;flex:none}
+.legend span:last-child{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700}
+.score{display:flex;align-items:baseline;gap:8px}
+.score strong{font-size:56px;line-height:1;font-variant-numeric:tabular-nums}
+.checks{list-style:none;padding:0;margin:10px 0 0}
+.checks li{padding:7px 0;border-bottom:1px solid #ece7de;display:grid;grid-template-columns:28px 1fr auto;gap:4px;font-size:16px}
+.checks li small{grid-column:2/4;color:var(--muted);line-height:1.5}
+.checks .mk{font-weight:700}.checks .y .mk{color:var(--ok)}.checks .n .mk{color:var(--bad)}
+.hint{font-size:15px;color:var(--muted)}
+/* 平面圖 */
+.floor{fill:#fbf8f2}.wall{fill:var(--ink)}.bath{fill:#e3ecee;stroke:var(--ink);stroke-width:3}
+.lbl{font-size:15px;fill:var(--muted);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.win{stroke:#7fb4d6;stroke-width:8}
+.arc{fill:rgba(47,143,107,.10);stroke:var(--ok);stroke-width:1.5;stroke-dasharray:6 5}
+.arc.blocked{fill:rgba(208,69,58,.22);stroke:var(--bad)}
+.leaf{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.zone{fill:rgba(47,143,107,.08);stroke:var(--ok);stroke-width:1.2;stroke-dasharray:5 5}
+.zone.blocked{fill:rgba(208,69,58,.22);stroke:var(--bad)}
+.furn .body{fill:#ead9c2;stroke:var(--ink);stroke-width:2}
+.furn .det{fill:#fffaf0;stroke:var(--ink);stroke-width:1.2}
+.furn .ln{stroke:var(--ink);stroke-width:1.2;fill:none}
+.furn .chair{fill:#f3ead9;stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 3}
+.furn text{font-size:16px;font-weight:600;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.furn.mov{cursor:grab;touch-action:none}.furn.mov:active{cursor:grabbing}
+.furn.sel .body{stroke:var(--accent);stroke-width:4}
+.furn.bad .body{fill:#f3b3ac;stroke:var(--bad);stroke-width:3}
+.furn.unreach .body{stroke:var(--warn);stroke-width:3;stroke-dasharray:8 5}
+.furn.fixed .body{fill:#e9e4da}
+.route{fill:none;stroke-width:5;stroke-dasharray:3 9;stroke-linecap:round;stroke-linejoin:round}
+.fig{stroke-width:9;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.shelf{stroke-width:5;stroke-linecap:round}.shelft{font-size:13px;font-weight:700;text-anchor:end;dominant-baseline:middle}
+.hot{fill:rgba(208,69,58,.14);stroke:var(--bad);stroke-width:3;stroke-dasharray:9 6}
+.hotn{font-size:22px;font-weight:800;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.dim{stroke:var(--accent);stroke-width:2}.dimt{font-size:16px;font-weight:700;fill:var(--accent);text-anchor:middle}
+/* 測驗 */
+.q{margin-bottom:18px}.q h3{font-size:19px;margin:0 0 8px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border-color:var(--line)}
+.opts button.right{background:#e4f3ec;border-color:var(--ok);color:#1d6a4d}
+.opts button.wrong{background:#fbe4e1;border-color:var(--bad);color:#a22d24}
+.opts button:disabled{cursor:default}
+.opts button:disabled:hover{color:inherit}
+.opts button.right:disabled:hover{background:#e4f3ec;color:#1d6a4d}.opts button.wrong:disabled:hover{background:#fbe4e1;color:#a22d24}
+.opts button:disabled:not(.right):not(.wrong):hover{background:var(--card);color:var(--ink)}
+.opts.pics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.pics button{text-align:center;padding:8px;font-size:15px;line-height:1.4}
+.opts.pics svg{margin-bottom:6px;pointer-events:none}
+.opts.pics button:not(:disabled):hover{background:var(--card);color:var(--ink);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+@media (max-width:520px){.opts.pics{grid-template-columns:1fr}}
+.exp{font-size:16px;color:var(--muted);margin:6px 0 0;min-height:1.6em}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:10px}
+.recap div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.recap b{display:block;font-size:30px;color:var(--accent);line-height:1.2}
+footer{max-width:1160px;margin:0 auto;padding:24px 20px 60px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><ol>
+  <li><a href="#s1">1 找問題</a></li><li><a href="#s2">2 走道寬度</a></li><li><a href="#sH">3 高度</a></li><li><a href="#s3">4 開門範圍</a></li>
+  <li><a href="#s4">5 動線</a></li><li><a href="#sL">6 採光</a></li><li><a href="#s5">7 動手挑戰</a></li><li><a href="#s6">8 小測驗</a></li>
+</ol></nav>
+
+<header class="hero">
+  <h1>住起來為什麼卡卡的？</h1>
+  <p>同樣 8 坪的套房，有的住起來順手，有的處處撞到東西。差別不在坪數，而在「動線與格局」。花 10 分鐘動手玩一遍，你也能看懂平面圖。</p>
+  <ul class="goals">
+    <li><b>目標 1</b>　知道走道要留多寬</li>
+    <li><b>目標 2</b>　依身高決定檯面與櫃子高度</li>
+    <li><b>目標 3</b>　看出門與櫃子開啟需要的空間</li>
+    <li><b>目標 4</b>　判斷動線有沒有被家具擋住</li>
+    <li><b>目標 5</b>　知道家具怎麼擺才不擋光</li>
+  </ul>
+</header>
+
+<section id="s1">
+  <span class="step">STEP 1</span><h2>先找找看：這間套房哪裡卡？</h2>
+  <div class="grid">
+    <div>
+      <p>這是一間 8 坪套房的平面圖（從天花板往下看）。它有 <b>3 個</b>住起來會很困擾的地方，直接在圖上點出你覺得有問題的位置。</p>
+      <div id="s1msg" class="status warn">已找到 0 / 3</div>
+      <ul class="found" id="s1list">
+        <li>問題一：？？？</li><li>問題二：？？？</li><li>問題三：？？？</li>
+      </ul>
+      <div class="btns"><button id="s1reveal">直接看解答</button></div>
+    </div>
+    <div class="card"><svg id="plan1" role="img" aria-label="有三個問題的套房平面圖"></svg></div>
+  </div>
+</section>
+
+<section id="s2">
+  <span class="step">STEP 2 · 觀念一</span><h2>走道寬度：人需要多少空間才走得過？</h2>
+  <div class="grid">
+    <div>
+      <p>成年人的肩膀寬約 45 到 50 公分。走道比肩膀窄，就只能側身擠過去。拉動滑桿，看看床和牆之間留多寬才夠。</p>
+      <label for="aisleRange">床與牆之間的距離</label>
+      <input type="range" id="aisleRange" min="30" max="130" step="5" value="40">
+      <div class="readout" id="aisleNum">40 公分</div>
+      <div class="status" id="aisleMsg"></div>
+      <div class="key"><b>記住兩個數字：</b>走道至少 <b>60 公分</b>，人才能正常走；留到 <b>90 公分</b>，拿東西、轉身都舒服。</div>
+    </div>
+    <div class="card"><svg id="aisleSvg" viewBox="0 -30 340 290" role="img" aria-label="走道寬度示意圖"></svg></div>
+  </div>
+</section>
+
+<section id="sH">
+  <span class="step">STEP 3 · 觀念二</span><h2>高度：檯面太低會腰痠，櫃子太高拿不到</h2>
+  <div class="grid">
+    <div>
+      <p>剛才是從上往下看的「平面圖」，現在換成從側面看的「立面圖」。尺寸不只有寬度，高度也要跟著使用者的身體走。調整身高和檯面高度，看看小人的姿勢。</p>
+      <label for="hBody">使用者身高</label>
+      <input type="range" id="hBody" min="150" max="190" step="1" value="160">
+      <label for="hTop">廚房檯面高度</label>
+      <input type="range" id="hTop" min="70" max="100" step="1" value="74">
+      <div class="readout" id="hNum"></div>
+      <div class="status" id="hMsg"></div>
+      <p class="hint">右上方是吊櫃的三層層板：綠色伸手就拿得到，橘色要伸直手或踮腳，紅色得搬椅子。</p>
+      <div class="key"><b>簡單算法：</b>廚房檯面高度 ≈ <b>身高 ÷ 2，再加 5 到 10 公分</b>。常用的東西放在腰到肩膀之間最順手。</div>
+    </div>
+    <div class="card"><svg id="hSvg" viewBox="0 0 340 256" role="img" aria-label="檯面與吊櫃高度的側面示意圖"></svg></div>
+  </div>
+</section>
+
+<section id="s3">
+  <span class="step">STEP 4 · 觀念三</span><h2>開門範圍：會動的東西要留空間給它</h2>
+  <div class="grid">
+    <div>
+      <p>平面圖上門旁邊那道弧線，代表門片打開時掃過的範圍。這塊區域不能放東西。拉動滑桿，把櫃子移近或移遠門邊。</p>
+      <label for="doorRange">櫃子離門邊牆面的距離</label>
+      <input type="range" id="doorRange" min="0" max="120" step="5" value="30">
+      <div class="readout" id="doorNum"></div>
+      <div class="status" id="doorMsg"></div>
+      <div class="key"><b>不只房門：</b>衣櫃門片、抽屜、椅子拉出來也都需要空間。衣櫃前、書桌後至少留 <b>60 公分</b>，才能開門並站得進去。</div>
+    </div>
+    <div class="card"><svg id="doorSvg" viewBox="0 0 330 300" role="img" aria-label="門的開啟範圍示意圖"></svg></div>
+  </div>
+</section>
+
+<section id="s4">
+  <span class="step">STEP 5 · 觀念四</span><h2>動線：每天走的路，要短、要順</h2>
+  <div class="grid">
+    <div>
+      <p>「動線」就是人在空間裡走動的路線。圖上的虛線是從大門走到床、浴室、書桌的最短路線。現在沙發擋在中間，去浴室和書桌都要繞路。</p>
+      <p><b>拖動沙發</b>，找一個讓三條路線都變短的位置（點兩下可以旋轉）。</p>
+      <ul class="legend" id="s4legend"></ul>
+      <div class="status" id="s4msg"></div>
+      <div class="key"><b>判斷方法：</b>從大門出發，用手指在平面圖上「走」到每個常用的地方。路線被切斷或繞一大圈，就是格局出了問題。</div>
+    </div>
+    <div class="card"><svg id="plan4" role="img" aria-label="可拖動沙發的動線練習平面圖"></svg></div>
+  </div>
+</section>
+
+<section id="sL">
+  <span class="step">STEP 6 · 觀念五</span><h2>採光：別讓高櫃擋住窗戶</h2>
+  <div class="grid">
+    <div>
+      <p>這間套房只有上方一扇窗。圖上越黃的地方越亮，越灰的地方越照不到自然光。衣櫃這種高櫃會擋光，在背後留下一片陰影；床、沙發、書桌比較矮，不會擋。</p>
+      <p><b>拖動衣櫃和書桌</b>：讓衣櫃離開窗邊，再把書桌移到亮的地方。</p>
+      <div class="readout" id="lNum"></div>
+      <div class="status" id="lMsg"></div>
+      <div class="key"><b>擺放原則：</b>高的家具靠牆、遠離窗戶；書桌、沙發這類會久坐的位置，盡量靠近窗戶。</div>
+    </div>
+    <div class="card"><svg id="planL" role="img" aria-label="可拖動衣櫃與書桌的採光練習平面圖"></svg></div>
+  </div>
+</section>
+
+<section id="s5">
+  <span class="step">STEP 7</span><h2>動手挑戰：把這間套房改順</h2>
+  <div class="grid">
+    <div>
+      <p>回到一開始那間卡卡的套房。拖動家具重新配置，除了走道、開門、動線，也要顧到採光，目標是拿到 100 分。點一下家具可以選取，再按「旋轉」或鍵盤 R 鍵轉向。</p>
+      <div class="score"><strong id="score">0</strong><span>/ 100 分</span></div>
+      <div class="status" id="s5msg"></div>
+      <ul class="checks" id="checks"></ul>
+      <div class="btns">
+        <button id="rot">旋轉選取的家具</button><button id="reset">重新開始</button><button id="answer">看參考解答</button>
+      </div>
+      <label class="hint"><input type="checkbox" id="lightOn" checked> 顯示採光（黃色越深越亮）</label>
+      <p class="hint">綠色虛線框是家具使用時需要的空間，變紅表示被擋住。橘色虛線外框的家具表示走不到。</p>
+    </div>
+    <div class="card">
+      <svg id="plan5" role="img" aria-label="可自由配置家具的套房平面圖"></svg>
+      <ul class="legend" id="s5legend"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="s6">
+  <span class="step">STEP 8</span><h2>小測驗：你學會了嗎？</h2>
+  <div class="grid">
+    <div id="quiz"></div>
+    <div>
+      <div class="status warn" id="quizMsg">答對 0 / 6</div>
+      <h3>重點回顧</h3>
+      <div class="recap">
+        <div><b>60 公分</b>走道的最低標準，單人可正常通行。</div>
+        <div><b>90 公分</b>舒適的走道，也是一般房門門片的寬度。</div>
+        <div><b>留給會動的東西</b>門、櫃門、抽屜、椅子打開或拉出的範圍都要淨空。</div>
+        <div><b>動線要短要順</b>從大門到床、書桌、浴室，路線不被家具切斷。</div>
+        <div><b>身高 ÷ 2 + 5~10</b>廚房檯面的建議高度，高度要跟著使用者走。</div>
+        <div><b>高櫃遠離窗</b>高的家具靠牆放，久坐的位置靠近窗戶。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>數位學習理論與實務・期末專題｜本教材尺寸為室內設計常用參考值，實際規劃仍須依現場與使用者調整。</footer>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+
+/* ---------- 空間與家具定義（單位：公分） ---------- */
+const ROOM={w:600,h:440};                       // 600×440 公分 ≈ 8 坪
+const BATH={x:400,y:0,w:200,h:160};             // 浴室（固定）
+const HINGE={x:30,y:440},LEAF=90;               // 大門：門軸位置與門片寬
+const DOORQ={x:30,y:350,w:90,h:90};             // 大門開啟掃過的方形範圍
+const BATHZONE={x:430,y:160,w:70,h:60};         // 浴室門前要淨空的區域
+const START={x:70,y:410};                       // 動線起點：大門內側
+const AISLE=60;                                 // 走道最低寬度
+const TYPES={
+  bed:{name:'雙人床',w:150,h:190,use:'sides',depth:60},
+  wardrobe:{name:'衣櫃',w:120,h:60,use:'front',depth:60},
+  desk:{name:'書桌',w:120,h:60,use:'front',depth:60},
+  sofa:{name:'沙發',w:160,h:80,use:'front',depth:30},
+  table:{name:'茶几',w:80,h:50,use:null,depth:0}
+};
+// rot：0 正面朝下、1 朝左、2 朝上、3 朝右（順時針每次 90 度）
+const DIRS=[[0,1],[-1,0],[0,-1],[1,0]];
+const LAYOUT_BAD=[
+  {id:'bed',x:0,y:0,rot:0},{id:'wardrobe',x:0,y:230,rot:2},{id:'desk',x:110,y:380,rot:2},
+  {id:'sofa',x:240,y:180,rot:0},{id:'table',x:280,y:290,rot:0}];
+const LAYOUT_GOOD=[
+  {id:'bed',x:0,y:0,rot:0},{id:'wardrobe',x:0,y:230,rot:3},{id:'desk',x:250,y:0,rot:0},
+  {id:'sofa',x:250,y:360,rot:2},{id:'table',x:290,y:280,rot:0}];
+const LAYOUT_LIGHT=[
+  {id:'bed',x:0,y:0,rot:0},{id:'wardrobe',x:180,y:0,rot:0},{id:'desk',x:540,y:250,rot:1},
+  {id:'sofa',x:250,y:360,rot:2}];
+const LAYOUT_FLOW=[
+  {id:'bed',x:120,y:0,rot:0},{id:'wardrobe',x:0,y:230,rot:3},{id:'desk',x:540,y:250,rot:1},
+  {id:'sofa',x:290,y:200,rot:1}];
+
+/* ---------- 幾何工具 ---------- */
+const inter=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+function fr(f){const t=TYPES[f.id],s=f.rot%2;return{x:f.x,y:f.y,w:s?t.h:t.w,h:s?t.w:t.h};}
+function side(r,d,depth,pad){pad=pad||0;
+  if(d[1]===1)return{x:r.x-pad,y:r.y+r.h,w:r.w+2*pad,h:depth};
+  if(d[1]===-1)return{x:r.x-pad,y:r.y-depth,w:r.w+2*pad,h:depth};
+  if(d[0]===1)return{x:r.x+r.w,y:r.y-pad,w:depth,h:r.h+2*pad};
+  return{x:r.x-depth,y:r.y-pad,w:depth,h:r.h+2*pad};}
+function useDirs(f){const u=TYPES[f.id].use;
+  if(u==='front')return[DIRS[f.rot]];
+  if(u==='sides')return[DIRS[(f.rot+1)%4],DIRS[(f.rot+3)%4]];
+  return[];}
+function hitsDoor(r){ // 家具是否伸進大門的扇形開啟範圍
+  const x1=Math.max(r.x,DOORQ.x),x2=Math.min(r.x+r.w,DOORQ.x+DOORQ.w),y1=Math.max(r.y,DOORQ.y),y2=Math.min(r.y+r.h,DOORQ.y+DOORQ.h);
+  if(x1>=x2||y1>=y2)return false;
+  return Math.hypot(x1-HINGE.x,y2-HINGE.y)<LEAF-0.5;}
+
+/* ---------- 動線計算：把房間切成 10 公分方格，找最短可通行路線 ---------- */
+const GW=61,GH=45,N8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+function analyze(items){
+  const rects=items.map(fr),obs=rects.concat([BATH]);
+  const clear=(x,y,r)=>x>=r&&x<=ROOM.w-r&&y>=r&&y<=ROOM.h-r&&!obs.some(o=>x>o.x-r&&x<o.x+o.w+r&&y>o.y-r&&y<o.y+o.h+r);
+  const half=AISLE/2-1,pass=new Uint8Array(GW*GH);
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)pass[j*GW+i]=clear(i*10,j*10,half)?1:0;
+  const dist=new Float64Array(GW*GH).fill(Infinity),prev=new Int32Array(GW*GH).fill(-1);
+  const s=(START.y/10)*GW+START.x/10;
+  if(pass[s]){
+    const heap=[[0,s]];dist[s]=0;
+    const push=(d,i)=>{heap.push([d,i]);let c=heap.length-1;while(c>0){const p=(c-1)>>1;if(heap[p][0]<=heap[c][0])break;[heap[p],heap[c]]=[heap[c],heap[p]];c=p;}};
+    const pop=()=>{const t=heap[0],l=heap.pop();if(heap.length){heap[0]=l;let p=0;for(;;){const a=2*p+1,b=a+1;let m=p;if(a<heap.length&&heap[a][0]<heap[m][0])m=a;if(b<heap.length&&heap[b][0]<heap[m][0])m=b;if(m===p)break;[heap[p],heap[m]]=[heap[m],heap[p]];p=m;}}return t;};
+    while(heap.length){const[d,i]=pop();if(d>dist[i])continue;const x=i%GW,y=(i-x)/GW;
+      for(const[dx,dy]of N8){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const n=ny*GW+nx;
+        if(!pass[n])continue;if(dx&&dy&&(!pass[y*GW+nx]||!pass[ny*GW+x]))continue;
+        const nd=d+(dx&&dy?14.142:10);if(nd<dist[n]){dist[n]=nd;prev[n]=i;push(nd,n);}}}
+  }
+  const los=(a,b)=>{const L=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(L/5);for(let k=1;k<n;k++){const t=k/n;if(!clear(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,half-2))return false;}return true;};
+  function route(zones){ // 走到指定區域內最近的一點
+    let best=-1;
+    for(const z of zones)for(let j=Math.max(0,Math.ceil(z.y/10));j<=Math.min(GH-1,Math.floor((z.y+z.h)/10));j++)
+      for(let i=Math.max(0,Math.ceil(z.x/10));i<=Math.min(GW-1,Math.floor((z.x+z.w)/10));i++){
+        const n=j*GW+i;if(dist[n]<Infinity&&(best<0||dist[n]<dist[best]))best=n;}
+    if(best<0)return null;
+    const raw=[];for(let n=best;n>=0;n=prev[n])raw.push({x:(n%GW)*10,y:Math.floor(n/GW)*10});raw.reverse();
+    const pts=[raw[0]];let i=0;
+    while(i<raw.length-1){let j=raw.length-1;while(j>i+1&&!los(raw[i],raw[j]))j--;pts.push(raw[j]);i=j;}
+    let len=0;for(let k=1;k<pts.length;k++)len+=Math.hypot(pts[k].x-pts[k-1].x,pts[k].y-pts[k-1].y);
+    const end=pts[pts.length-1],straight=Math.hypot(end.x-START.x,end.y-START.y);
+    return{pts,len,ratio:straight<50?1:len/straight};}
+  const zoneOK=(z,self)=>z.x>=0&&z.y>=0&&z.x+z.w<=ROOM.w&&z.y+z.h<=ROOM.h&&!inter(z,BATH)&&!rects.some((r,k)=>k!==self&&inter(z,r));
+  const info={};
+  items.forEach((f,k)=>{
+    const r=rects[k],t=TYPES[f.id];
+    const overlap=inter(r,BATH)||rects.some((o,j)=>j!==k&&inter(r,o));
+    const door=hitsDoor(r);
+    const zones=useDirs(f).map(d=>{const z=side(r,d,t.depth);return{z,ok:zoneOK(z,k)};});
+    const useOK=zones.length===0||(t.use==='sides'?zones.some(z=>z.ok):zones.every(z=>z.ok));
+    const rt=t.use?route(useDirs(f).map(d=>side(r,d,60,30))):null;
+    info[f.id]={overlap,door,zones,useOK,route:rt,reach:!t.use||!!rt};
+  });
+  const doorOK=!items.some(f=>info[f.id].door);
+  const bathOK=!rects.some(r=>inter(r,BATHZONE));
+  const bathRoute=route([{x:BATHZONE.x-30,y:BATHZONE.y,w:BATHZONE.w+60,h:BATHZONE.h}]);
+  return{info,doorOK,bathOK,bathRoute};
+}
+
+/* ---------- 採光計算：每個位置能「看到」多少窗戶、離窗多遠 ---------- */
+const WIN={x1:90,x2:330},TALL=['wardrobe'];
+function segHits(ax,ay,bx,by,r){ // 線段是否穿過矩形
+  let t0=0,t1=1;const dx=bx-ax,dy=by-ay;
+  for(const[p,q]of[[-dx,ax-r.x],[dx,r.x+r.w-ax],[-dy,ay-r.y],[dy,r.y+r.h-ay]]){
+    if(p===0){if(q<=0)return false;}else{const t=q/p;if(p<0){if(t>t1)return false;if(t>t0)t0=t;}else{if(t<t0)return false;if(t<t1)t1=t;}}}
+  return t1-t0>1e-6;}
+function lightAt(x,y,blocks){let s=0;
+  for(let k=0;k<12;k++){const wx=WIN.x1+(k+.5)*(WIN.x2-WIN.x1)/12;
+    if(blocks.some(b=>segHits(x,y,wx,0,b)))continue;const d=Math.hypot(x-wx,y);s+=1/(1+(d/250)**2);}
+  return s/12;}
+let LIGHT_BASE=0;
+function lightMap(items){
+  const blocks=items.filter(f=>TALL.includes(f.id)).map(fr).concat([BATH]),cells=[];let sum=0;
+  for(let y=10;y<ROOM.h;y+=20)for(let x=10;x<ROOM.w;x+=20){if(x>BATH.x&&y<BATH.h)continue;const L=lightAt(x,y,blocks);cells.push([x,y,L]);sum+=L;}
+  const d=items.find(f=>f.id==='desk');let desk=0;if(d){const r=fr(d);desk=lightAt(r.x+r.w/2,r.y+r.h/2,blocks);}
+  return{cells,desk,ratio:LIGHT_BASE?sum/cells.length/LIGHT_BASE:1,avg:sum/cells.length};}
+LIGHT_BASE=lightMap([]).avg;
+
+/* ---------- 平面圖元件 ---------- */
+function drawFurn(g,id){
+  const t=TYPES[id],w=t.w,h=t.h,x=-w/2,y=-h/2;
+  S('rect',{class:'body',x,y,width:w,height:h,rx:id==='table'?8:4},g);
+  if(id==='bed'){S('rect',{class:'det',x:x+10,y:y+8,width:w/2-16,height:34,rx:8},g);S('rect',{class:'det',x:6,y:y+8,width:w/2-16,height:34,rx:8},g);S('line',{class:'ln',x1:x,y1:y+56,x2:x+w,y2:y+56},g);}
+  if(id==='wardrobe'){S('line',{class:'ln',x1:0,y1:y,x2:0,y2:y+h},g);S('line',{class:'ln',x1:-10,y1:y+h-8,x2:-4,y2:y+h-8},g);S('line',{class:'ln',x1:4,y1:y+h-8,x2:10,y2:y+h-8},g);}
+  if(id==='desk'){S('rect',{class:'chair',x:-22,y:y+h+6,width:44,height:42,rx:10},g);}
+  if(id==='sofa'){S('rect',{class:'det',x,y,width:w,height:22,rx:4},g);S('rect',{class:'det',x,y,width:16,height:h,rx:4},g);S('rect',{class:'det',x:x+w-16,y,width:16,height:h,rx:4},g);}
+}
+function Plan(svg,opt){
+  svg.setAttribute('viewBox','-16 -16 632 472');
+  let items=JSON.parse(JSON.stringify(opt.items)),sel=null,queued=false;
+  // 固定背景：地板、牆、窗、浴室、門
+  S('rect',{class:'wall',x:-12,y:-12,width:624,height:464},svg);
+  S('rect',{class:'floor',x:0,y:0,width:ROOM.w,height:ROOM.h},svg);
+  const gLight=S('g',{'pointer-events':'none','shape-rendering':'crispEdges'},svg);
+  S('line',{class:'win',x1:WIN.x1,y1:-6,x2:WIN.x2,y2:-6},svg);
+  S('text',{class:'lbl',x:210,y:14},svg).textContent='窗';
+  S('rect',{class:'bath',x:BATH.x,y:BATH.y,width:BATH.w,height:BATH.h},svg);
+  S('text',{class:'lbl',x:500,y:70},svg).textContent='浴室';
+  S('rect',{class:'floor',x:BATHZONE.x,y:157,width:BATHZONE.w,height:6},svg);
+  S('path',{class:'ln',d:'M430,160 A70,70 0 0 1 500,90',fill:'none',stroke:'#66707c','stroke-dasharray':'5 5'},svg);
+  S('line',{class:'leaf',x1:500,y1:160,x2:500,y2:90,'stroke-width':3},svg);
+  S('rect',{class:'floor',x:HINGE.x,y:438,width:LEAF,height:16},svg);
+  const arc=S('path',{class:'arc',d:`M${HINGE.x},${HINGE.y} L${HINGE.x+LEAF},${HINGE.y} A${LEAF},${LEAF} 0 0 0 ${HINGE.x},${HINGE.y-LEAF} Z`},svg);
+  S('line',{class:'leaf',x1:HINGE.x,y1:HINGE.y,x2:HINGE.x,y2:HINGE.y-LEAF},svg);
+  S('text',{class:'lbl',x:75,y:428},svg).textContent='大門';
+  const gZone=S('g',{},svg),gFurn=S('g',{},svg),gRoute=S('g',{'pointer-events':'none'},svg),gTop=S('g',{'pointer-events':'none'},svg);
+  const nodes={};
+  const pt=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return p;};
+  const canMove=id=>opt.movable==='all'||(opt.movable||[]).includes(id);
+  function place(f,x,y){const r=fr(f);f.x=Math.min(ROOM.w-r.w,Math.max(0,Math.round(x/10)*10));f.y=Math.min(ROOM.h-r.h,Math.max(0,Math.round(y/10)*10));}
+  function rotate(id){const f=items.find(i=>i.id===id);if(!f||!canMove(id))return;const r=fr(f),cx=r.x+r.w/2,cy=r.y+r.h/2;f.rot=(f.rot+1)%4;const n=fr(f);place(f,cx-n.w/2,cy-n.h/2);update();}
+  function build(){
+    gFurn.textContent='';
+    items.forEach(f=>{
+      const mov=canMove(f.id),g=S('g',{class:'furn '+(mov?'mov':(opt.movable&&opt.movable.length?'fixed':'')),'data-id':f.id},gFurn);
+      const inner=S('g',{},g);drawFurn(inner,f.id);S('text',{},g).textContent=TYPES[f.id].name;
+      nodes[f.id]={g,inner};
+      if(!mov)return;
+      g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',TYPES[f.id].name+'，可拖動，方向鍵移動，R 鍵旋轉');
+      let drag=null;
+      g.addEventListener('pointerdown',e=>{e.preventDefault();sel=f.id;const p=pt(e);drag={dx:p.x-f.x,dy:p.y-f.y};g.setPointerCapture(e.pointerId);g.focus({preventScroll:true});update();});
+      g.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);place(f,p.x-drag.dx,p.y-drag.dy);update();});
+      const end=()=>{drag=null;};g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+      g.addEventListener('touchstart',e=>e.preventDefault(),{passive:false}); // 手機拖動家具時不要捲動頁面
+      g.addEventListener('dblclick',()=>rotate(f.id));
+      g.addEventListener('focus',()=>{if(sel!==f.id){sel=f.id;update();}});
+      g.addEventListener('keydown',e=>{const m={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
+        if(m){e.preventDefault();place(f,f.x+m[0],f.y+m[1]);update();}else if(e.key==='r'||e.key==='R'){rotate(f.id);}});
+    });
+  }
+  function update(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;render();});}
+  function render(){
+    const res=analyze(items);
+    items.forEach(f=>{const r=fr(f),n=nodes[f.id],i=res.info[f.id];
+      n.g.setAttribute('transform',`translate(${r.x+r.w/2},${r.y+r.h/2})`);n.inner.setAttribute('transform',`rotate(${f.rot*90})`);
+      n.g.classList.toggle('sel',sel===f.id);
+      n.g.classList.toggle('bad',!!opt.checks&&(i.overlap||i.door));
+      n.g.classList.toggle('unreach',!!opt.checks&&!i.reach&&!i.overlap&&!i.door);});
+    gZone.textContent='';
+    if(opt.checks){
+      arc.classList.toggle('blocked',!res.doorOK);
+      S('rect',{class:'zone'+(res.bathOK?'':' blocked'),x:BATHZONE.x,y:BATHZONE.y,width:BATHZONE.w,height:BATHZONE.h},gZone);
+      items.forEach(f=>{const i=res.info[f.id];i.zones.forEach(z=>{if(TYPES[f.id].use==='sides'&&!z.ok&&i.useOK)return;
+        S('rect',{class:'zone'+(z.ok?'':' blocked'),x:z.z.x,y:z.z.y,width:z.z.w,height:z.z.h},gZone);});});
+    }
+    gRoute.textContent='';
+    const routes={bed:res.info.bed&&res.info.bed.route,bath:res.bathRoute,desk:res.info.desk&&res.info.desk.route};
+    if(opt.routes){
+      [['bed','--p-bed'],['bath','--p-bath'],['desk','--p-desk']].forEach(([k,c])=>{const r=routes[k];if(!r)return;
+        S('polyline',{class:'route',points:r.pts.map(p=>p.x+','+p.y).join(' '),style:`stroke:var(${c})`},gRoute);
+        const e=r.pts[r.pts.length-1];S('circle',{cx:e.x,cy:e.y,r:8,style:`fill:var(${c})`},gRoute);});
+      S('circle',{cx:START.x,cy:START.y,r:9,fill:'#2b3440'},gRoute);
+    }
+    gLight.textContent='';let lm=null;
+    if(opt.light){lm=lightMap(items);
+      if(opt.light===true||opt.light())lm.cells.forEach(([x,y,L])=>S('rect',{x:x-10,y:y-10,width:20,height:20,
+        fill:L>0.4?`rgba(255,196,40,${Math.min(.75,(L-.4)*1.25).toFixed(2)})`:`rgba(43,52,64,${((.4-L)*.75).toFixed(2)})`},gLight));}
+    if(opt.onChange)opt.onChange(res,routes,items,lm);
+  }
+  build();render();
+  return{svg,top:gTop,refresh:render,rotateSel:()=>sel&&rotate(sel),set:l=>{items=JSON.parse(JSON.stringify(l));sel=null;build();render();},pt};
+}
+const meters=r=>r?(r.len/100).toFixed(1)+' 公尺':'走不到';
+function legend(el,routes){
+  el.innerHTML=[['bed','--p-bed','大門 → 床'],['bath','--p-bath','大門 → 浴室'],['desk','--p-desk','大門 → 書桌']]
+    .map(([k,c,n])=>`<li><i style="border-color:var(${c})"></i><span>${n}</span><span>${meters(routes[k])}</span></li>`).join('');}
+
+/* ---------- STEP 1 找問題 ---------- */
+(function(){
+  const HOT=[
+    {x:26,y:340,w:214,h:104,t:'<b>書桌擋住大門。</b>桌角伸進門的開啟範圍，門開不到底，進出都要閃。'},
+    {x:-4,y:186,w:160,h:110,t:'<b>衣櫃前只有 40 公分。</b>櫃門打不開，人也站不進去拿衣服。'},
+    {x:234,y:150,w:302,h:196,t:'<b>去浴室的路被堵死。</b>沙發和茶几橫在中間，兩邊縫隙都不到 60 公分。'}];
+  const plan=Plan($('#plan1'),{items:LAYOUT_BAD,movable:[]});
+  const found=[false,false,false],lis=[...$('#s1list').children],msg=$('#s1msg');
+  function mark(i){if(found[i])return;found[i]=true;const h=HOT[i];
+    S('rect',{class:'hot',x:h.x,y:h.y,width:h.w,height:h.h,rx:10},plan.top);
+    S('circle',{cx:h.x+h.w-18,cy:h.y+18,r:15,fill:'#d0453a'},plan.top);S('text',{class:'hotn',x:h.x+h.w-18,y:h.y+18},plan.top).textContent=i+1;
+    lis[i].className='on';lis[i].innerHTML=h.t;
+    const n=found.filter(Boolean).length;msg.textContent=n===3?'全部找到了！接下來就一一說明這些問題背後的觀念。':`已找到 ${n} / 3`;msg.className='status '+(n===3?'ok':'warn');}
+  plan.svg.style.cursor='pointer';
+  plan.svg.addEventListener('click',e=>{const p=plan.pt(e),i=HOT.findIndex(h=>p.x>=h.x&&p.x<=h.x+h.w&&p.y>=h.y&&p.y<=h.y+h.h);
+    if(i>=0)mark(i);else if(found.some(f=>!f)){msg.textContent='這裡還好，再找找。提示：注意門口、櫃子前面，還有去浴室的路。';msg.className='status warn';}});
+  $('#s1reveal').onclick=()=>[0,1,2].forEach(mark);
+})();
+
+/* ---------- STEP 2 走道寬度 ---------- */
+(function(){
+  const svg=$('#aisleSvg'),sl=$('#aisleRange'),num=$('#aisleNum'),msg=$('#aisleMsg');
+  S('rect',{class:'wall',x:20,y:-20,width:20,height:270},svg);
+  const bed=S('g',{class:'furn'},svg),dim=S('g',{},svg),walk=S('g',{},svg);
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w=40,t0=performance.now();
+  function person(x,y,sideways,color){const rx=sideways?12:24,ry=sideways?24:12;
+    return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${color}" opacity=".85"/><circle cx="${x}" cy="${y}" r="9" fill="#2b3440"/>`;}
+  function draw(){
+    w=+sl.value;num.textContent=w+' 公分';
+    bed.innerHTML=`<rect class="body" x="${40+w}" y="20" width="150" height="190" rx="4"/><rect class="det" x="${50+w}" y="28" width="59" height="34" rx="8"/><rect class="det" x="${121+w}" y="28" width="59" height="34" rx="8"/><text x="${115+w}" y="125">床</text>`;
+    dim.innerHTML=`<line class="dim" x1="40" y1="232" x2="${40+w}" y2="232"/><line class="dim" x1="40" y1="224" x2="40" y2="240"/><line class="dim" x1="${40+w}" y1="224" x2="${40+w}" y2="240"/><text class="dimt" x="${40+w/2}" y="254">${w}</text>`;
+    const[c,m]=w<45?['bad','過不去。比肩膀還窄，連側身都很勉強。']:w<60?['warn','只能側身擠過去，每天走會很煩。']:w<90?['ok','可以正常走了。這是走道的最低標準。']:w<120?['ok','走起來很舒服，拿著東西也不會撞到。']:['ok','夠兩個人錯身而過，適合當主要走道。'];
+    msg.className='status '+c;msg.textContent=m;
+  }
+  function frame(now){
+    const k=still?0.5:((now-t0)/3200)%2,u=k<1?k:2-k,y=40+u*160,cx=40+w/2;
+    if(w<45)walk.innerHTML=person(40+Math.max(w,48)/2,-8,false,'#d0453a')+`<text class="dimt" x="${40+Math.max(w,48)/2+60}" y="-3" style="fill:#d0453a">進不去</text>`;
+    else if(w<60)walk.innerHTML=person(cx,40+(still?80:(((now-t0)/6400)%2<1?((now-t0)/6400)%2:2-((now-t0)/6400)%2)*160),true,'#d98a1f');
+    else if(w<120)walk.innerHTML=person(cx,y,false,'#2f8f6b');
+    else walk.innerHTML=person(40+w*0.27,y,false,'#2f8f6b')+person(40+w*0.73,240-y,false,'#3b6fd4');
+    if(!still)requestAnimationFrame(frame);
+  }
+  sl.addEventListener('input',()=>{draw();if(still)frame(0);});draw();requestAnimationFrame(frame);
+})();
+
+/* ---------- 高度：檯面與吊櫃 ---------- */
+(function(){
+  const svg=$('#hSvg'),sb=$('#hBody'),st=$('#hTop'),num=$('#hNum'),msg=$('#hMsg'),G=240;
+  function draw(){
+    const H=+sb.value,c=+st.value,lo=Math.round(H/2+5),hi=Math.round(H/2+10);
+    const state=c<lo-3?'low':c>hi+3?'high':'ok',col={low:'#d0453a',high:'#d98a1f',ok:'#2f8f6b'}[state];
+    const lean=state==='low'?Math.min(50,(lo-c)*3)*Math.PI/180:0;
+    const hip={x:132,y:G-H*.52},sh={x:hip.x+H*.30*Math.sin(lean),y:hip.y-H*.30*Math.cos(lean)};
+    const hd={x:hip.x+H*.395*Math.sin(lean),y:hip.y-H*.395*Math.cos(lean)},hand={x:200,y:G-c-4};
+    const el={x:(sh.x+hand.x)/2-8,y:Math.max((sh.y+hand.y)/2,Math.min(sh.y,hand.y))+10};
+    const shelves=[150,175,200].map(s=>{const k=s<=H*1.1?['#2f8f6b','順手']:s<=H*1.25?['#d98a1f','要伸直手']:['#d0453a','拿不到'];
+      return `<line class="shelf" x1="226" y1="${G-s}" x2="262" y2="${G-s}" stroke="${k[0]}"/><text class="shelft" x="220" y="${G-s}" fill="${k[0]}">${s}　${k[1]}</text>`;}).join('');
+    svg.innerHTML=`<rect class="wall" x="262" y="6" width="16" height="${G-6}"/><line x1="10" y1="${G}" x2="330" y2="${G}" stroke="#2b3440" stroke-width="3"/>
+      <rect x="224" y="${G-222}" width="38" height="74" fill="none" stroke="#2b3440" stroke-width="1.5"/>${shelves}
+      <g class="furn"><rect class="body" x="192" y="${G-c}" width="70" height="${c}"/></g>
+      <line class="dim" x1="300" y1="${G-c}" x2="300" y2="${G}"/><line class="dim" x1="293" y1="${G-c}" x2="307" y2="${G-c}"/><text class="dimt" x="318" y="${G-c/2+6}">${c}</text>
+      <line class="dim" x1="60" y1="${G-H}" x2="60" y2="${G}" style="stroke:#66707c"/><line class="dim" x1="53" y1="${G-H}" x2="67" y2="${G-H}" style="stroke:#66707c"/><text class="dimt" x="36" y="${G-H/2+6}" style="fill:#66707c">${H}</text>
+      <path class="fig" stroke="${col}" d="M${hip.x-6},${G-4} L${hip.x},${hip.y} L${sh.x},${sh.y}"/>
+      <path class="fig" stroke="${col}" stroke-width="7" d="M${sh.x},${sh.y} L${el.x},${el.y} L${hand.x},${hand.y}"/>
+      <circle cx="${hd.x}" cy="${hd.y}" r="${H*.065}" fill="${col}"/>`;
+    num.textContent=`建議檯面高度 ${lo} 到 ${hi} 公分（目前 ${c}）`;
+    msg.className='status '+{low:'bad',high:'warn',ok:'ok'}[state];
+    msg.textContent={low:'檯面太低，要彎著腰做事，洗碗切菜久了腰會痠。',high:'檯面太高，手肘得抬起來，肩膀容易痠。',ok:'高度剛好，站直、手肘自然彎曲就能做事。'}[state];
+  }
+  sb.addEventListener('input',draw);st.addEventListener('input',draw);draw();
+})();
+
+/* ---------- 採光 ---------- */
+(function(){
+  const num=$('#lNum'),msg=$('#lMsg');
+  Plan($('#planL'),{items:LAYOUT_LIGHT,movable:['wardrobe','desk'],light:true,onChange:(res,routes,items,lm)=>{
+    const bad=['wardrobe','desk'].some(id=>res.info[id].overlap||res.info[id].door),pct=Math.round(lm.ratio*100);
+    num.textContent=`室內採光 ${pct}%，書桌${lm.desk>=0.5?'明亮':'偏暗'}`;
+    const[c,m]=bad?['bad','家具壓到其他東西或擋到門了，換個位置。']:lm.ratio<0.9?['warn','衣櫃還擋著窗戶，後面一大片都變暗了。']:lm.desk<0.5?['warn','窗戶沒被擋住了。再把書桌移到亮的地方。']:['ok','很好！高櫃不擋窗，書桌也有自然光。'];
+    msg.className='status '+c;msg.textContent=m;
+  }});
+})();
+
+/* ---------- STEP 3 開門範圍 ---------- */
+(function(){
+  const svg=$('#doorSvg'),sl=$('#doorRange'),num=$('#doorNum'),msg=$('#doorMsg');
+  const hx=40,hy=260,L=90;
+  function draw(){
+    const d=+sl.value,top=hy-d-100,bot=hy-d;let max=90;
+    scan:for(let a=0.5;a<=90;a+=0.5){const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);
+      for(let t=0;t<=L;t+=2){const px=hx+t*c,py=hy-t*s;if(px>30&&px<90&&py>top&&py<bot){max=a-0.5;break scan;}}}
+    const r=max*Math.PI/180,tx=hx+L*Math.cos(r),ty=hy-L*Math.sin(r),clearW=Math.round(L*(1-Math.cos(r)));
+    const full=max>=90;
+    svg.innerHTML=`<rect class="floor" x="30" y="20" width="290" height="240"/>
+      <rect class="wall" x="14" y="20" width="16" height="256"/><rect class="wall" x="14" y="260" width="26" height="16"/><rect class="wall" x="130" y="260" width="190" height="16"/>
+      <path class="arc${full?'':' blocked'}" d="M${hx},${hy} L${hx+L},${hy} A${L},${L} 0 0 0 ${hx},${hy-L} Z"/>
+      <g class="furn${full?'':' bad'}"><rect class="body" x="30" y="${top}" width="60" height="100" rx="4"/><text x="60" y="${top+50}">櫃子</text></g>
+      <line class="leaf" x1="${hx}" y1="${hy}" x2="${tx}" y2="${ty}"/><circle cx="${hx}" cy="${hy}" r="5" fill="#2b3440"/>
+      ${d>0?`<line class="dim" x1="100" y1="${bot}" x2="100" y2="${hy}"/><line class="dim" x1="93" y1="${bot}" x2="107" y2="${bot}"/><text class="dimt" x="122" y="${(bot+hy)/2+6}">${d}</text>`:''}
+      <text class="lbl" x="85" y="290">門（門片寬 90 公分）</text><text class="lbl" x="220" y="120">房間內</text>`;
+    num.textContent=`門可開 ${Math.round(max)}°，可通行寬度約 ${clearW} 公分`;
+    const[c,m]=max<1?['bad','門完全打不開。櫃子直接擋在門片前面。']:clearW<60?['bad','門只開一條縫，人要側身才進得來，搬家具更不可能。']:!full?['warn','勉強能進出，但門開不到底，容易撞到櫃子。']:['ok','門可以完全打開。櫃子要退到門片寬度（90 公分）之外。'];
+    msg.className='status '+c;msg.textContent=m;
+  }
+  sl.addEventListener('input',draw);draw();
+})();
+
+/* ---------- STEP 4 動線 ---------- */
+(function(){
+  const sum=r=>['bed','bath','desk'].reduce((a,k)=>a+(r[k]?r[k].len:Infinity),0);
+  const base=analyze(LAYOUT_FLOW.filter(f=>f.id!=='sofa'));
+  const ideal=sum({bed:base.info.bed.route,bath:base.bathRoute,desk:base.info.desk.route});
+  const msg=$('#s4msg');
+  Plan($('#plan4'),{items:LAYOUT_FLOW,movable:['sofa'],routes:true,onChange:(res,routes)=>{
+    legend($('#s4legend'),routes);const s=sum(routes),bad=res.info.sofa.overlap||res.info.sofa.door;
+    if(bad){msg.className='status bad';msg.textContent='沙發壓到其他東西或擋到門了，換個位置。';}
+    else if(s===Infinity){msg.className='status bad';msg.textContent='有地方完全走不到。沙發把路切斷了。';}
+    else if(s<=ideal*1.03){msg.className='status ok';msg.textContent=`三條路線共 ${(s/100).toFixed(1)} 公尺，已是最短。家具靠邊放，中間留給人走。`;}
+    else{msg.className='status warn';msg.textContent=`三條路線共 ${(s/100).toFixed(1)} 公尺，最短可以到 ${(ideal/100).toFixed(1)} 公尺。`;}
+  }});
+})();
+
+/* ---------- STEP 5 動手挑戰 ---------- */
+(function(){
+  const plan=Plan($('#plan5'),{items:LAYOUT_BAD,movable:'all',checks:true,routes:true,light:()=>$('#lightOn').checked,onChange:(res,routes,items,lm)=>{
+    legend($('#s5legend'),routes);
+    const I=res.info,nm=id=>TYPES[id].name,list=a=>a.join('、');
+    const ov=items.filter(f=>I[f.id].overlap).map(f=>nm(f.id));
+    const un=['bed','wardrobe','desk','sofa'].filter(id=>!I[id].reach).map(nm);if(!res.bathRoute)un.push('浴室');
+    const us=['bed','wardrobe','desk','sofa'].filter(id=>!I[id].useOK).map(nm);
+    const rs=[routes.bed,routes.bath,routes.desk],allR=rs.every(Boolean),avg=allR?rs.reduce((a,r)=>a+r.ratio,0)/3:Infinity;
+    const rows=[
+      ['家具沒有互相重疊',15,ov.length?0:15,ov.length?'重疊：'+list(ov):'每件家具都有自己的位置'],
+      ['門口保持淨空',20,(res.doorOK?10:0)+(res.bathOK?10:0),[res.doorOK?'':'大門開啟範圍內有家具',res.bathOK?'':'浴室門前被擋住'].filter(Boolean).join('；')||'大門與浴室門都能順利進出'],
+      ['每個地方都走得到（走道 ≥ 60 公分）',25,25-un.length*5,un.length?'走不到：'+list(un):'床、衣櫃、書桌、沙發、浴室都到得了'],
+      ['家具前留有使用空間',20,20-us.length*5,us.length?'空間不足：'+list(us):'衣櫃能開門、書桌能拉椅子、床邊能上下床'],
+      ['動線不繞遠路',10,avg<=1.4?10:0,!allR?'有路線走不通':avg<=1.4?'路線接近直線距離':'平均路程是直線距離的 '+avg.toFixed(1)+' 倍，太繞了'],
+      ['採光良好',10,(lm.ratio>=0.9?5:0)+(lm.desk>=0.5?5:0),[lm.ratio>=0.9?'':'高櫃擋住窗戶',lm.desk>=0.5?'':'書桌位置偏暗'].filter(Boolean).join('；')||'高櫃不擋窗，書桌有自然光']];
+    const score=rows.reduce((a,r)=>a+r[2],0);
+    $('#score').textContent=score;
+    $('#checks').innerHTML=rows.map(r=>`<li class="${r[2]===r[1]?'y':'n'}"><span class="mk">${r[2]===r[1]?'✓':'✗'}</span><span>${r[0]}</span><span>${r[2]} / ${r[1]}</span><small>${r[3]}</small></li>`).join('');
+    const m=$('#s5msg');
+    m.className='status '+(score===100?'ok':score>=70?'warn':'bad');
+    m.textContent=score===100?'滿分！這間套房現在住起來很順。':score>=70?'快完成了，看看下面還有哪一項沒過。':'還有不少問題，先從紅色的地方處理。';
+  }});
+  $('#lightOn').onchange=()=>plan.refresh();
+  $('#rot').onclick=()=>plan.rotateSel();
+  $('#reset').onclick=()=>plan.set(LAYOUT_BAD);
+  $('#answer').onclick=()=>plan.set(LAYOUT_GOOD);
+})();
+
+/* ---------- STEP 6 小測驗 ---------- */
+(function(){
+  const room='<rect x="6" y="6" width="188" height="138" fill="#fbf8f2" stroke="#2b3440" stroke-width="8"/>';
+  const pic=s=>'<svg viewBox="0 0 200 150" aria-hidden="true">'+room+s+'</svg>';
+  const PICS=[
+    pic('<g class="furn"><rect class="body" x="50" y="10" width="100" height="46" rx="3"/><rect class="det" x="50" y="10" width="100" height="13" rx="3"/><rect class="det" x="50" y="10" width="10" height="46" rx="3"/><rect class="det" x="140" y="10" width="10" height="46" rx="3"/><text x="100" y="41">沙發</text></g>'),
+    pic('<g class="furn"><rect class="body" x="10" y="10" width="90" height="114" rx="3"/><rect class="det" x="16" y="15" width="36" height="20" rx="5"/><rect class="det" x="58" y="15" width="36" height="20" rx="5"/><text x="55" y="76">床</text><rect class="body" x="152" y="10" width="38" height="80" rx="3"/><text x="171" y="50" style="font-size:13px">衣櫃</text></g><line class="dim" x1="100" y1="108" x2="152" y2="108"/><line class="dim" x1="100" y1="101" x2="100" y2="115"/><line class="dim" x1="152" y1="101" x2="152" y2="115"/><text class="dimt" x="126" y="130">70</text>'),
+    pic('<rect x="40" y="139" width="60" height="10" fill="#fbf8f2"/><path class="arc" d="M40,140 L100,140 A60,60 0 0 0 40,80 Z"/><line class="leaf" x1="40" y1="140" x2="40" y2="80"/><g class="furn"><rect class="body" x="62" y="92" width="84" height="40" rx="3"/><text x="104" y="113">書桌</text></g><text class="lbl" x="70" y="70" style="font-size:13px">房門</text>')];
+  const Q=[
+    {q:'單人要能正常走過去，走道至少要留多寬？',o:['30 公分','60 公分','120 公分'],a:1,e:'60 公分是最低標準；想走得舒服就留到 90 公分。'},
+    {q:'衣櫃前面為什麼要留至少 60 公分？',o:['為了看起來比較寬敞','讓櫃門能打開、人能站進去拿衣服','法規規定'],a:1,e:'會打開或拉出來的東西，都要預留它活動的空間。'},
+    {q:'下面哪一種配置有問題？',o:['沙發靠牆擺放','床邊留 70 公分走道','書桌擺在房門的弧線範圍內'],g:PICS,a:2,e:'平面圖上門的弧線就是門片掃過的範圍，裡面不能放東西。'},
+    {q:'「動線好」指的是什麼？',o:['家具越少越好','從門口到常用的地方，路線短而且不被擋住','每條走道都越寬越好'],a:1,e:'動線看的是路線順不順。走道夠用就好，太寬反而浪費空間。'},
+    {q:'身高 160 公分的人，廚房檯面大約多高最適合？',o:['70 公分','85 到 90 公分','100 公分'],a:1,e:'身高 ÷ 2 再加 5 到 10 公分。太低要彎腰，太高要抬手肘。'},
+    {q:'衣櫃這類高櫃，放在哪裡比較好？',o:['窗戶正前方','靠牆、遠離窗戶','房間正中央'],a:1,e:'高櫃會擋光，在背後留下陰影。久坐的書桌、沙發才適合靠窗。'}];
+  const box=$('#quiz'),msg=$('#quizMsg');let right=0,done=0;
+  Q.forEach((q,i)=>{
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML=`<h3>${i+1}. ${q.q}</h3><div class="opts${q.g?' pics':''}">${q.o.map((o,k)=>`<button type="button">${q.g?q.g[k]:''}${o}</button>`).join('')}</div><p class="exp" aria-live="polite"></p>`;
+    const bs=[...d.querySelectorAll('button')];
+    bs.forEach((b,k)=>b.onclick=()=>{bs.forEach(x=>x.disabled=true);bs[q.a].classList.add('right');if(k!==q.a)b.classList.add('wrong');else right++;done++;
+      d.querySelector('.exp').textContent=(k===q.a?'答對了。':'再想一下。')+q.e;
+      msg.textContent=`答對 ${right} / ${Q.length}`+(done===Q.length?(right===Q.length?'，全對！你已經會看動線與格局了。':'，可以回到上面的單元再玩一次。'):'');
+      msg.className='status '+(done===Q.length&&right===Q.length?'ok':'warn');});
+    box.appendChild(d);});
+})();
+</script>
+</body>
+</html>
