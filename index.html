@@ -66,6 +66,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #world3d[hidden]{display:none}
 #stLoad{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin:14px 0}
+@media (max-width:700px){#card7{position:sticky;top:54px;z-index:5;padding:8px;box-shadow:0 6px 14px rgba(43,52,64,.12)}}
 #gTabs button.on{background:var(--ink);color:#fff}
 #gPts{margin:6px 0 0;padding-left:1.2em}
 #world3d{position:absolute;left:50%;top:54%;width:600px;height:440px;margin:-220px 0 0 -300px;transform-style:preserve-3d;transition:transform 1.3s cubic-bezier(.4,0,.2,1);background:#fbf8f2;outline:2px solid #2b3440}
@@ -258,22 +259,28 @@ footer{max-width:1160px;margin:0 auto;padding:24px 20px 60px;color:var(--muted);
 
 <section id="s5">
   <span class="step">STEP 7</span><h2>動手挑戰：把這間套房改順</h2>
-  <div class="grid">
-    <div>
-      <p>回到一開始那間卡卡的套房。拖動家具重新配置，除了走道、開門、動線，也要顧到採光，目標是拿到 100 分。點一下家具可以選取，再按「旋轉」或鍵盤 R 鍵轉向。</p>
-      <div class="score"><strong id="score">0</strong><span>/ 100 分</span></div>
-      <div class="status" id="s5msg"></div>
-      <ul class="checks" id="checks"></ul>
-      <div class="btns">
-        <button id="rot">旋轉選取的家具</button><button id="reset">重新開始</button><button id="answer">看參考解答</button>
-      </div>
-      <label class="hint"><input type="checkbox" id="lightOn" checked> 顯示採光（黃色越深越亮）</label>
-      <p class="hint">綠色虛線框是家具使用時需要的空間，變紅表示被擋住。橘色虛線外框的家具表示走不到。</p>
+  <p>回到一開始那間卡卡的套房，把前面學到的五個觀念一起用上。<b>在右邊的平面圖拖動家具</b>，左邊的 3D 房間會同步變化，動線距離、採光和分數都會即時重算，目標是 100 分。點一下家具可以選取，再按「旋轉」或鍵盤 R 鍵轉向。</p>
+  <div class="duo">
+    <div class="card" id="card7">
+      <div id="stage7" class="stage3" aria-label="與平面圖同步的 3D 房間"></div>
+      <label class="hint" style="display:block;margin:6px 4px 0"><input type="checkbox" id="sun7"> 只留窗外的陽光（看哪裡照得到）　在模型上拖曳可旋轉</label>
     </div>
     <div class="card">
       <svg id="plan5" role="img" aria-label="可自由配置家具的套房平面圖"></svg>
       <ul class="legend" id="s5legend"></ul>
     </div>
+  </div>
+  <div class="duo">
+    <div>
+      <div class="score"><strong id="score">0</strong><span>/ 100 分</span></div>
+      <div class="status" id="s5msg"></div>
+      <div class="btns">
+        <button id="rot">旋轉選取的家具</button><button id="reset">重新開始</button><button id="answer">看參考解答</button>
+      </div>
+      <label class="hint" style="display:block;margin-top:10px"><input type="checkbox" id="lightOn" checked> 在平面圖顯示採光（黃色越深越亮）</label>
+      <p class="hint">平面圖上的綠色虛線框是家具使用時需要的空間，變紅表示被擋住。橘色虛線外框的家具表示走不到。地板上的彩色線是從大門到床、浴室、書桌的最短路線。</p>
+    </div>
+    <ul class="checks" id="checks"></ul>
   </div>
 </section>
 
@@ -541,6 +548,7 @@ const STORY=[
   {t:'問題不在坪數，在格局',c:'同樣的房間、同樣的家具，換個擺法這些問題都會消失。把視角轉到正上方，看到的就是設計師用的「平面圖」。學會看這張圖，租屋、買房、裝潢前就能先發現問題。',l:'',
     cam:{rx:0,rz:0,z:1.15,fx:300,fy:220},cam3:{az:0,pol:1,dist:13.5,tx:300,ty:220},man:[190,400,115],door:51,hl:[],steps:[]}];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let CH3D=null,CH_STATE=null; // 挑戰關的平面圖把最新配置放在這裡，3D 準備好後就照著更新
 function heading(from,x,y,sidew){let a=Math.atan2(y-from.y,x-from.x)*180/Math.PI-90+(sidew?90:0);while(a-from.a>180)a-=360;while(a-from.a<-180)a+=360;return a;}
 
 /* ---------- 寫實版 3D（使用 three.js；無法載入或裝置不支援時會改用下方的方塊版） ---------- */
@@ -609,11 +617,25 @@ function Room3D(T,host,opt){
     table(g){box(.8,.04,.5,WOOD,0,.36,0,g);[[-.36,-.21],[-.36,.21],[.36,-.21],[.36,.21]].forEach(p=>box(.04,.36,.04,DARK,p[0],0,p[1],g));box(.22,.03,.15,M(0x6b8f71,.8),-.15,.4,.05,g);cyl(.04,.035,.09,WHITE,.2,.4,-.08,g);}
   };
   const furn=new T.Group();scene.add(furn);
-  function setLayout(items){while(furn.children.length)furn.remove(furn.children[0]);
-    items.forEach(f=>{const r=fr(f),g=new T.Group();g.position.set(PX(r.x+r.w/2),0,PZ(r.y+r.h/2));g.rotation.y=-f.rot*Math.PI/2;BUILD[f.id](g);furn.add(g);});}
+  const groups={};
+  function update(items){ // 只更新位置與方向，拖動時才不會卡
+    items.forEach(f=>{let g=groups[f.id];if(!g){g=groups[f.id]=new T.Group();BUILD[f.id](g);furn.add(g);}
+      const r=fr(f);g.position.set(PX(r.x+r.w/2),0,PZ(r.y+r.h/2));g.rotation.y=-f.rot*Math.PI/2;});}
+  function setLayout(items){for(const k in groups){furn.remove(groups[k]);delete groups[k];}update(items);}
+  // 地板上的動線
+  const rg=new T.Group();scene.add(rg);
+  const RM={bed:new T.MeshBasicMaterial({color:0x3b6fd4}),bath:new T.MeshBasicMaterial({color:0x1a9aa0}),desk:new T.MeshBasicMaterial({color:0x8a55c8}),start:new T.MeshBasicMaterial({color:0x2b3440})};
+  function setRoutes(routes){
+    while(rg.children.length){const m=rg.children[rg.children.length-1];rg.remove(m);m.geometry.dispose();}
+    const dot=(p,mat,y)=>{const m=new T.Mesh(new T.CylinderGeometry(.09,.09,.012,20),mat);m.position.set(PX(p.x),y,PZ(p.y));rg.add(m);};
+    ['bed','bath','desk'].forEach((k,n)=>{const r=routes[k];if(!r)return;const y=.016+n*.004;
+      for(let i=1;i<r.pts.length;i++){const a=r.pts[i-1],b=r.pts[i],len=Math.hypot(b.x-a.x,b.y-a.y)/100;if(len<.01)continue;
+        const m=new T.Mesh(new T.BoxGeometry(len+.06,.008,.06),RM[k]);m.position.set(PX((a.x+b.x)/2),y,PZ((a.y+b.y)/2));m.rotation.y=-Math.atan2(b.y-a.y,b.x-a.x);rg.add(m);}
+      dot(r.pts[r.pts.length-1],RM[k],y+.004);});
+    dot(START,RM.start,.034);}
   // 燈光：平常由上方打光；採光模式改成只有窗外的陽光
   const hemi=new T.HemisphereLight(0xffffff,0xc8b79e,1.15);scene.add(hemi);
-  const mkSun=(x,y,z,tx,tz)=>{const l=new T.DirectionalLight(0xfff4e0,1);l.position.set(x,y,z);l.target.position.set(tx,0,tz);l.castShadow=true;l.shadow.mapSize.set(2048,2048);
+  const mkSun=(x,y,z,tx,tz)=>{const l=new T.DirectionalLight(0xfff4e0,1);l.position.set(x,y,z);l.target.position.set(tx,0,tz);l.castShadow=true;const ms=window.innerWidth<700?1024:2048;l.shadow.mapSize.set(ms,ms);
     const c=l.shadow.camera;c.left=-6;c.right=6;c.top=6;c.bottom=-6;c.near=.5;c.far=30;c.updateProjectionMatrix();l.shadow.bias=-.0004;l.shadow.normalBias=.03;l.shadow.radius=4;scene.add(l);scene.add(l.target);return l;};
   const key=mkSun(-4.5,9,5.5,0,0),sun=mkSun(-2.8,7.2,-5.35,-.4,-1.35);key.intensity=2.3;sun.intensity=0;
   const sky=new T.PointLight(0xdfeeff,0,7,2);sky.position.set(PX(210),1.6,-1.8);scene.add(sky); // 窗邊的天空光，離窗越遠越暗
@@ -662,7 +684,7 @@ function Room3D(T,host,opt){
   host.addEventListener('pointermove',e=>{if(!drag)return;ua=drag.ua-(e.clientX-drag.x)*.4;if(drag.mouse)up=drag.up-(e.clientY-drag.y)*.25;});
   const end=()=>{drag=null;};host.addEventListener('pointerup',end);host.addEventListener('pointercancel',end);host.addEventListener('pointerleave',()=>{if(drag&&!drag.mouse)end();});
   setLayout(opt.items||[]);placeMan();updateCam();
-  return{setLayout,camTo,
+  return{setLayout,update,setRoutes,camTo,light(on){const l0=lightK,l1=on?1:0;return tw(700,k=>setLight(l0+(l1-l0)*k),true);},
     scene(s,i){camTo(s.cam3,i?1400:0);mp={x:s.man[0],y:s.man[1],a:s.man[2]};if(man)man.pose(0,0);
       if(i){const a0=doorA;tw(700,k=>setDoorNow(a0+(s.door-a0)*k),true);}else setDoorNow(s.door);
       hl.forEach((m,k)=>m.visible=s.hl.includes(k));const l0=lightK,l1=s.light?1:0;tw(i?900:0,k=>setLight(l0+(l1-l0)*k),true);},
@@ -758,6 +780,11 @@ function BlockRoom(stage,world){
   let G=null;const gstage=$('#stageG');
   if(T){try{G=Room3D(T,gstage,{items:SHOW[0].items});G.camTo({az:18,pol:36,dist:13,tx:300,ty:225},0);}catch(e){G=null;}}
   if(!G)$('#cardG').hidden=true;
+  // 挑戰關的 3D：跟著平面圖即時更新
+  let C=null;
+  if(T){try{C=Room3D(T,$('#stage7'),{items:[]});C.camTo({az:18,pol:38,dist:13,tx:300,ty:225},0);}catch(e){C=null;}}
+  if(C){CH3D=()=>{C.update(CH_STATE.items);C.setRoutes(CH_STATE.routes);};if(CH_STATE)CH3D();$('#sun7').onchange=e=>C.light(e.target.checked);}
+  else $('#card7').hidden=true;
   const tabs=SHOW.map((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=s.n;b.onclick=()=>pick(i);$('#gTabs').appendChild(b);return b;});
   function pick(i){const s=SHOW[i];tabs.forEach((b,k)=>b.classList.toggle('on',k===i));plan.set(s.items);if(G)G.setLayout(s.items);
     $('#gWho').textContent=s.who;$('#gPts').innerHTML=s.pts.map(p=>`<li>${p}</li>`).join('');}
@@ -891,6 +918,9 @@ function BlockRoom(stage,world){
 (function(){
   const plan=Plan($('#plan5'),{items:LAYOUT_BAD,movable:'all',checks:true,routes:true,light:()=>$('#lightOn').checked,onChange:(res,routes,items,lm)=>{
     legend($('#s5legend'),routes);
+    const tot=[routes.bed,routes.bath,routes.desk].every(Boolean)?((routes.bed.len+routes.bath.len+routes.desk.len)/100).toFixed(1)+' 公尺':'有路線走不通';
+    $('#s5legend').insertAdjacentHTML('beforeend',`<li style="border-top:1px solid #ece7de;padding-top:6px"><i style="border-color:transparent"></i><span><b>三條動線總長</b></span><span>${tot}</span></li>`);
+    CH_STATE={items:items.map(f=>Object.assign({},f)),routes};if(CH3D)CH3D();
     const I=res.info,nm=id=>TYPES[id].name,list=a=>a.join('、');
     const ov=items.filter(f=>I[f.id].overlap).map(f=>nm(f.id));
     const un=['bed','wardrobe','desk','sofa'].filter(id=>!I[id].reach).map(nm);if(!res.bathRoute)un.push('浴室');
