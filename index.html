@@ -59,6 +59,25 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .checks li small{grid-column:2/4;color:var(--muted);line-height:1.5}
 .checks .mk{font-weight:700}.checks .y .mk{color:var(--ok)}.checks .n .mk{color:var(--bad)}
 .hint{font-size:15px;color:var(--muted)}
+/* 3D 開場 */
+.grid.story{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+@media (max-width:860px){.grid.story{grid-template-columns:1fr}}
+#stage3d{position:relative;width:100%;aspect-ratio:16/11;perspective:1500px;overflow:hidden;background:linear-gradient(#eef1f4,#d9dfe6);border-radius:10px;touch-action:pan-y;cursor:grab}
+#world3d{position:absolute;left:50%;top:54%;width:600px;height:440px;margin:-220px 0 0 -300px;transform-style:preserve-3d;transition:transform 1.3s cubic-bezier(.4,0,.2,1);background:#fbf8f2;outline:2px solid #2b3440}
+.b3{position:absolute;transform-style:preserve-3d}
+.f3{position:absolute;left:0;top:0;box-sizing:border-box;border:1px solid rgba(43,52,64,.5)}
+.top3{display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#2b3440}
+.hl3{position:absolute;background:rgba(208,69,58,.5);border:3px dashed #d0453a;transform:translateZ(1px);opacity:0;transition:opacity .4s}
+.hl3.on{opacity:1;animation:hl3 1s ease-in-out infinite alternate}
+@keyframes hl3{from{background:rgba(208,69,58,.25)}to{background:rgba(208,69,58,.6)}}
+#light3{position:absolute;left:0;top:0;transform:translateZ(.5px);opacity:0;transition:opacity .8s}
+#light3.on{opacity:1}
+#stC{min-height:5.2em}
+#stDots{display:flex;gap:8px;margin-top:14px}
+#stDots i{width:10px;height:10px;border-radius:50%;background:var(--line)}#stDots i.on{background:var(--accent)}
+.cta{display:inline-block;padding:7px 16px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-size:16px;font-weight:700}
+.cta[hidden]{display:none}
+button:disabled{opacity:.35;cursor:default}
 /* 平面圖 */
 .floor{fill:#fbf8f2}.wall{fill:var(--ink)}.bath{fill:#e3ecee;stroke:var(--ink);stroke-width:3}
 .lbl{font-size:15px;fill:var(--muted);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
@@ -108,13 +127,13 @@ footer{max-width:1160px;margin:0 auto;padding:24px 20px 60px;color:var(--muted);
 </head>
 <body>
 <nav aria-label="單元導覽"><ol>
-  <li><a href="#s1">1 找問題</a></li><li><a href="#s2">2 走道寬度</a></li><li><a href="#sH">3 高度</a></li><li><a href="#s3">4 開門範圍</a></li>
+  <li><a href="#s0">開場</a></li><li><a href="#s1">1 找問題</a></li><li><a href="#s2">2 走道寬度</a></li><li><a href="#sH">3 高度</a></li><li><a href="#s3">4 開門範圍</a></li>
   <li><a href="#s4">5 動線</a></li><li><a href="#sL">6 採光</a></li><li><a href="#s5">7 動手挑戰</a></li><li><a href="#s6">8 小測驗</a></li>
 </ol></nav>
 
 <header class="hero">
   <h1>住起來為什麼卡卡的？</h1>
-  <p>同樣 8 坪的套房，有的住起來順手，有的處處撞到東西。差別不在坪數，而在「動線與格局」。花 10 分鐘動手玩一遍，你也能看懂平面圖。</p>
+  <p>同樣 8 坪的套房，有的住起來順手，有的處處撞到東西。差別不在坪數，而在「動線與格局」。先跟著小明過一天，看看沒人教過這些事會發生什麼。</p>
   <ul class="goals">
     <li><b>目標 1</b>　知道走道要留多寬</li>
     <li><b>目標 2</b>　依身高決定檯面與櫃子高度</li>
@@ -123,6 +142,23 @@ footer{max-width:1160px;margin:0 auto;padding:24px 20px 60px;color:var(--muted);
     <li><b>目標 5</b>　知道家具怎麼擺才不擋光</li>
   </ul>
 </header>
+
+<section id="s0">
+  <span class="step">開場 · 如果沒人教過你</span><h2>小明搬進 8 坪套房的第一天</h2>
+  <div class="grid story">
+    <div class="card">
+      <div id="stage3d" aria-label="可旋轉的 3D 套房模型"><div id="world3d"></div></div>
+      <p class="hint" style="margin:6px 4px 0">在模型上左右拖曳可以旋轉房間。</p>
+    </div>
+    <div>
+      <div class="readout" id="stT"></div>
+      <p id="stC" aria-live="polite"></p>
+      <p class="hint" id="stL"></p>
+      <div class="btns"><button id="stPrev">上一步</button><button id="stNext">下一步</button><a class="cta" href="#s1" id="stGo" hidden>換你找問題 →</a></div>
+      <div id="stDots" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
 
 <section id="s1">
   <span class="step">STEP 1</span><h2>先找找看：這間套房哪裡卡？</h2>
@@ -281,8 +317,8 @@ const TYPES={
 // rot：0 正面朝下、1 朝左、2 朝上、3 朝右（順時針每次 90 度）
 const DIRS=[[0,1],[-1,0],[0,-1],[1,0]];
 const LAYOUT_BAD=[
-  {id:'bed',x:0,y:0,rot:0},{id:'wardrobe',x:0,y:230,rot:2},{id:'desk',x:110,y:380,rot:2},
-  {id:'sofa',x:240,y:180,rot:0},{id:'table',x:280,y:290,rot:0}];
+  {id:'bed',x:0,y:0,rot:0},{id:'wardrobe',x:0,y:230,rot:2},{id:'desk',x:60,y:310,rot:0},
+  {id:'sofa',x:240,y:180,rot:0},{id:'table',x:300,y:310,rot:1}];
 const LAYOUT_GOOD=[
   {id:'bed',x:0,y:0,rot:0},{id:'wardrobe',x:0,y:230,rot:3},{id:'desk',x:250,y:0,rot:0},
   {id:'sofa',x:250,y:360,rot:2},{id:'table',x:290,y:280,rot:0}];
@@ -466,12 +502,96 @@ function legend(el,routes){
   el.innerHTML=[['bed','--p-bed','大門 → 床'],['bath','--p-bath','大門 → 浴室'],['desk','--p-desk','大門 → 書桌']]
     .map(([k,c,n])=>`<li><i style="border-color:var(${c})"></i><span>${n}</span><span>${meters(routes[k])}</span></li>`).join('');}
 
+/* ---------- 開場：3D 情境故事（用 CSS 3D 把方塊立起來，不需要外部套件） ---------- */
+(function(){
+  const stage=$('#stage3d'),world=$('#world3d');
+  const mk=(cls,css,parent,txt)=>{const d=document.createElement('div');d.className=cls;Object.assign(d.style,css);if(txt)d.textContent=txt;(parent||world).appendChild(d);return d;};
+  function box(x,y,w,d,h,color,label,parent){ // 一個長方體：頂面加四個側面
+    const b=mk('b3',{left:x+'px',top:y+'px',width:w+'px',height:d+'px'},parent),px=v=>v+'px';
+    mk('f3 top3',{width:px(w),height:px(d),background:color,transform:`translateZ(${h}px)`},b,label);
+    mk('f3',{width:px(w),height:px(h),top:px(d),background:color,filter:'brightness(.82)',transformOrigin:'0 0',transform:'rotateX(90deg)'},b);
+    mk('f3',{width:px(w),height:px(h),background:color,filter:'brightness(.68)',transformOrigin:'0 0',transform:'rotateX(90deg)'},b);
+    mk('f3',{width:px(h),height:px(d),background:color,filter:'brightness(.75)',transformOrigin:'0 0',transform:'rotateY(-90deg)'},b);
+    mk('f3',{width:px(h),height:px(d),left:px(w),background:color,filter:'brightness(.9)',transformOrigin:'0 0',transform:'rotateY(-90deg)'},b);
+    return b;}
+  // 採光貼在地板上
+  const cv=document.createElement('canvas');cv.id='light3';cv.width=ROOM.w;cv.height=ROOM.h;world.appendChild(cv);
+  const g=cv.getContext('2d');lightMap(LAYOUT_BAD).cells.forEach(([x,y,L])=>{g.fillStyle=L>0.4?`rgba(255,196,40,${Math.min(.8,(L-.4)*1.3)})`:`rgba(43,52,64,${(.4-L)*1.1})`;g.fillRect(x-10,y-10,20,20);});
+  // 牆、窗、浴室
+  const WALL='#aeb6c0',WH=110;
+  const LOW=45; // 前方與兩側的牆做矮一點，才看得到室內
+  box(-12,-12,624,12,WH,WALL);box(-12,0,12,440,LOW,WALL);box(600,0,12,440,LOW,WALL);
+  box(-12,440,42,12,LOW,WALL);box(120,440,492,12,LOW,WALL);
+  box(WIN.x1,-13,WIN.x2-WIN.x1,14,WH+4,'#9fd0ee');
+  box(BATH.x,BATH.y,BATH.w,BATH.h,WH,'#d5e3e6','浴室');
+  // 家具
+  const LOOK={bed:[45,'#ead9c2'],wardrobe:[200,'#c9a77c'],desk:[75,'#dcc09a'],sofa:[70,'#a9bdb2'],table:[40,'#e3d2b4']};
+  LAYOUT_BAD.forEach(f=>{const r=fr(f),l=LOOK[f.id];box(r.x,r.y,r.w,r.h,l[0],l[1],TYPES[f.id].name);});
+  // 大門（可轉動）與提示區
+  const door=mk('b3',{left:HINGE.x+'px',top:'436px',width:'0',height:'0',transformOrigin:'0 2px',transition:'transform .7s'});
+  box(0,0,LEAF,4,200,'#8a6a4a',null,door);
+  const HL=[[26,350,100,90],[0,190,150,40],[300,260,50,50],[300,390,50,50],[56,306,128,124]].map(r=>mk('hl3',{left:r[0]+'px',top:r[1]+'px',width:r[2]+'px',height:r[3]+'px'}));
+  // 小明
+  const man=mk('b3',{left:'0',top:'0',width:'0',height:'0'});
+  box(-22,-11,44,22,140,'#c8643c',null,man);
+  box(-11,-10,22,20,26,'#f0c9a0',null,mk('b3',{left:'0',top:'0',transform:'translateZ(140px)'},man));
+  let pos={x:75,y:490,a:180},tok=0;
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  function setMan(x,y,a,ms){pos={x,y,a};man.style.transition=ms?`transform ${ms}ms linear`:'none';man.style.transform=`translate3d(${x}px,${y}px,0) rotateZ(${a}deg)`;}
+  async function walk(t,pts){ // pts: [x,y,是否側身]
+    for(const[x,y,sidew]of pts){if(t!==tok)return false;
+      const dx=x-pos.x,dy=y-pos.y,dist=Math.hypot(dx,dy);let a=Math.atan2(dy,dx)*180/Math.PI-90+(sidew?90:0);
+      while(a-pos.a>180)a-=360;while(a-pos.a<-180)a+=360;
+      setMan(pos.x,pos.y,a,220);await sleep(240);if(t!==tok)return false;
+      const ms=dist*(sidew?14:7);setMan(x,y,a,ms);await sleep(ms+60);}
+    return t===tok;}
+  const setDoor=a=>door.style.transform=`rotateZ(${-a}deg)`;
+  // 視角
+  let cam={rx:55,rz:-30,z:.95,fx:300,fy:220},dz=0,dx=0;
+  function applyCam(instant){const S=stage.clientWidth/860*cam.z,rx=Math.max(0,Math.min(80,cam.rx+dx));
+    world.style.transition=instant?'none':'';world.style.transform=`scale(${S}) rotateX(${rx}deg) rotateZ(${cam.rz+dz}deg) translate3d(${300-cam.fx}px,${220-cam.fy}px,0)`;}
+  const SC=[
+    {t:'先看看這個房間',c:'小明剛租下一間 8 坪套房，家具全都搬進來了。坪數不算小，東西也都放得下，看起來沒什麼問題。按「下一步」，跟他過一天。',l:'',
+      cam:{rx:55,rz:-30,z:.95,fx:300,fy:220},man:[75,490,180],door:0,hl:[]},
+    {t:'痛點 1　回家第一步就卡住',c:'大門才開到一半就撞到書桌。每天進出都得側身擠進來，更別說提著行李或抱著箱子。',l:'之後會學到：STEP 4 開門範圍',
+      cam:{rx:52,rz:-25,z:1.45,fx:140,fy:370},man:[75,490,180],door:0,hl:[0],
+      run:async t=>{await sleep(900);if(t!==tok)return;setDoor(51);await sleep(900);await walk(t,[[100,470,false],[100,415,true],[150,405,false]]);}},
+    {t:'痛點 2　衣櫃打不開',c:'衣櫃和床尾之間只剩 40 公分。櫃門開不了、人也站不進去，衣服最後全堆在床上。',l:'之後會學到：STEP 2 走道寬度、STEP 4 開門範圍',
+      cam:{rx:50,rz:50,z:1.5,fx:110,fy:215},man:[150,405,0],door:51,hl:[1],
+      run:async t=>{await sleep(900);await walk(t,[[212,405,false],[212,285,false],[185,212,false],[138,210,true]]);}},
+    {t:'痛點 3　去浴室像過障礙賽',c:'沙發和茶几橫在房間中央，兩邊的縫都只有 50 公分。半夜想上廁所得側身擠過去，小腿常常撞到桌角。',l:'之後會學到：STEP 5 動線',
+      cam:{rx:48,rz:15,z:1.35,fx:350,fy:300},man:[212,285,0],door:51,hl:[2,3],
+      run:async t=>{await sleep(900);await walk(t,[[280,285,false],[375,285,true],[440,285,false],[465,215,false]]);}},
+    {t:'痛點 4　白天也要開燈',c:'書桌被擺在離窗戶很遠的角落。地板越灰的位置越暗，小明白天念書也得開檯燈。',l:'之後會學到：STEP 6 採光',
+      cam:{rx:48,rz:-30,z:1,fx:300,fy:220},man:[212,405,90],door:51,hl:[4],light:true,
+      run:async t=>{await sleep(900);await walk(t,[[125,398,false]]);if(t===tok)setMan(125,398,180,220);}},
+    {t:'問題不在坪數，在格局',c:'同樣的房間、同樣的家具，換個擺法這些問題都會消失。把視角轉到正上方，看到的就是設計師用的「平面圖」。學會看這張圖，租屋、買房、裝潢前就能先發現問題。',l:'',
+      cam:{rx:0,rz:0,z:1.15,fx:300,fy:220},man:[125,398,180],door:51,hl:[]}];
+  let idx=0;const dots=SC.map(()=>$('#stDots').appendChild(document.createElement('i')));
+  function go(i){
+    idx=i;tok++;const s=SC[i];dz=0;dx=0;cam=Object.assign({},s.cam);applyCam();
+    setMan(s.man[0],s.man[1],s.man[2],0);door.style.transition=i?'transform .7s':'none';setDoor(s.door);
+    HL.forEach((e,k)=>e.classList.toggle('on',s.hl.includes(k)));cv.classList.toggle('on',!!s.light);
+    $('#stT').textContent=s.t;$('#stC').textContent=s.c;$('#stL').textContent=s.l;
+    $('#stPrev').disabled=i===0;$('#stNext').hidden=i===SC.length-1;$('#stGo').hidden=i!==SC.length-1;
+    dots.forEach((d,k)=>d.classList.toggle('on',k===i));
+    if(s.run)s.run(tok);}
+  $('#stPrev').onclick=()=>idx>0&&go(idx-1);$('#stNext').onclick=()=>idx<SC.length-1&&go(idx+1);
+  // 拖曳旋轉
+  let drag=null;
+  stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,dz,dx,mouse:e.pointerType==='mouse'};if(drag.mouse)stage.setPointerCapture(e.pointerId);});
+  stage.addEventListener('pointermove',e=>{if(!drag)return;dz=drag.dz+(e.clientX-drag.x)*.4;if(drag.mouse)dx=drag.dx-(e.clientY-drag.y)*.3;applyCam(true);});
+  const end=()=>{drag=null;};stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);stage.addEventListener('pointerleave',e=>{if(drag&&!drag.mouse)end();});
+  new ResizeObserver(()=>applyCam(true)).observe(stage);
+  go(0);
+})();
+
 /* ---------- STEP 1 找問題 ---------- */
 (function(){
   const HOT=[
-    {x:26,y:340,w:214,h:104,t:'<b>書桌擋住大門。</b>桌角伸進門的開啟範圍，門開不到底，進出都要閃。'},
+    {x:26,y:304,w:162,h:140,t:'<b>書桌擋住大門。</b>書桌伸進門的開啟範圍，門開到一半就撞到，只能側身擠進來。'},
     {x:-4,y:186,w:160,h:110,t:'<b>衣櫃前只有 40 公分。</b>櫃門打不開，人也站不進去拿衣服。'},
-    {x:234,y:150,w:302,h:196,t:'<b>去浴室的路被堵死。</b>沙發和茶几橫在中間，兩邊縫隙都不到 60 公分。'}];
+    {x:234,y:150,w:302,h:294,t:'<b>去浴室的路被堵住。</b>沙發和茶几橫在中間，兩邊的縫都只有 50 公分，只能側身擠過去。'}];
   const plan=Plan($('#plan1'),{items:LAYOUT_BAD,movable:[]});
   const found=[false,false,false],lis=[...$('#s1list').children],msg=$('#s1msg');
   function mark(i){if(found[i])return;found[i]=true;const h=HOT[i];
