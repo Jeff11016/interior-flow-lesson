@@ -543,7 +543,7 @@ const STORY=[
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function heading(from,x,y,sidew){let a=Math.atan2(y-from.y,x-from.x)*180/Math.PI-90+(sidew?90:0);while(a-from.a>180)a-=360;while(a-from.a<-180)a+=360;return a;}
 
-/* ---------- 寫實版 3D（使用 three.js；載入失敗時會改用下方的方塊版） ---------- */
+/* ---------- 寫實版 3D（使用 three.js；無法載入或裝置不支援時會改用下方的方塊版） ---------- */
 function Room3D(T,host,opt){
   opt=opt||{};
   const R=new T.WebGLRenderer({antialias:true});
@@ -675,7 +675,7 @@ function Room3D(T,host,opt){
       return alive();}};
 }
 
-/* ---------- 方塊版 3D（沒有網路、載不到 three.js 時的備用版本） ---------- */
+/* ---------- 方塊版 3D（three.js 無法使用時的備用版本） ---------- */
 function BlockRoom(stage,world){
   world.hidden=false;
   const mk=(cls,css,parent,txt)=>{const d=document.createElement('div');d.className=cls;Object.assign(d.style,css);if(txt)d.textContent=txt;(parent||world).appendChild(d);return d;};
@@ -725,13 +725,17 @@ function BlockRoom(stage,world){
 (async function(){
   const stage=$('#stage3d'),world=$('#world3d'),note=$('#stNote');
   let T=null;
+  // 先載入和網頁放在一起的 three.local.js（離線可用）；找不到才改從網路載入
   try{
-    T=await Promise.race([import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),7000))]);
-    const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))throw new Error('no webgl');
-  }catch(e){T=null;}
+    await new Promise((res,rej)=>{const s=document.createElement('script');s.src='three.local.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+    T=window.THREE;if(!T||!T.WebGLRenderer)throw new Error('local missing');
+  }catch(e){
+    try{T=await Promise.race([import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),7000))]);}catch(e2){T=null;}
+  }
+  if(T){const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))T=null;}
   let E;
   if(T){try{E=Room3D(T,stage,{person:true,items:LAYOUT_BAD});}catch(e){T=null;stage.querySelectorAll('canvas').forEach(c=>c.remove());}}
-  if(!T){E=BlockRoom(stage,world);note.textContent='目前沒有網路，顯示的是簡化的方塊模型；連上網路重新整理可看到寫實版。在模型上左右拖曳可以旋轉房間。';}
+  if(!T){E=BlockRoom(stage,world);note.textContent='這台裝置無法顯示寫實版 3D，改用簡化的方塊模型。在模型上左右拖曳可以旋轉房間。';}
   else note.textContent='在模型上拖曳可以旋轉房間。';
   $('#stLoad').remove();
   // 故事控制
